@@ -828,7 +828,9 @@ impl Match {
         ) {
             (PathRoot::Game, Some(ResourceValues::Game(value))) => *value = next,
             (PathRoot::SelfSeat | PathRoot::Other, Some(ResourceValues::Player(values))) => {
-                let seat = target_seat.expect("player path has a seat");
+                let Some(seat) = target_seat else {
+                    return Err(RuleError::Eval("玩家资源缺少座位".to_string()));
+                };
                 let Some(slot) = values.get_mut(seat) else {
                     return Err(RuleError::Eval("座位越界".to_string()));
                 };
